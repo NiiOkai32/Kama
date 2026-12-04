@@ -31,7 +31,7 @@ Keep the free trial enabled until steps 1–5 are complete. This package contain
 
 ## Turn on purchases
 
-Add the Supabase Edge Function secret `KAMA_PAYSTACK_ENABLED` with value `true`. Then run this SQL to close free hosting for new ordinary accounts:
+Run the entire [checkout switch SQL](02-enable-checkout.sql) in the Kama SQL Editor. Confirm it returns `paystack_checkout_enabled = true`. Then run this SQL to close free hosting for new ordinary accounts:
 
 ```sql
 update public.duet_settings set free_trial_enabled = false where singleton
@@ -40,16 +40,17 @@ returning free_trial_enabled;
 
 Reopen Kama and sign in again. Your exempt account should see **Start your private room**, while an ordinary account should see **Buy one month**. That account can inspect the exact price in the Paystack checkout before authorizing payment. Use **Check payment** after a payment if hosting access has not appeared.
 
-If you need to pause sales, set `KAMA_PAYSTACK_ENABLED` to `false`. To reopen free hosting during a pause, set `free_trial_enabled` to `true` separately. Existing payments can still reconcile while sales are paused. Refunds and disputes are handled in the Paystack dashboard, with any entitlement change made by the Kama administrator.
+To pause sales, run `update public.duet_settings set paystack_checkout_enabled = false where singleton;` in the SQL Editor. To reopen free hosting during a pause, set `free_trial_enabled` to `true` separately. Existing payments can still reconcile while sales are paused. Refunds and disputes are handled in the Paystack dashboard, with any entitlement change made by the Kama administrator.
 
 ## Check checkout configuration
 
-After deploying the `duet` bundle, open the [checkout readiness check](https://eqvzzfivcujfwdfdvodm.supabase.co/functions/v1/duet?check=checkout). It checks the deployed function's settings and returns a status without showing any key or contacting Paystack.
+After deploying the `duet` bundle, open the [checkout readiness check](https://eqvzzfivcujfwdfdvodm.supabase.co/functions/v1/duet?check=checkout). It reports the deployed function's readiness and returns `switch_source: "database"` for the current bundle. This check does not display the key or contact Paystack.
 
 | Result | What to check |
 | --- | --- |
 | `ready` | The server sees the checkout switch and a live-format secret. Reopen Kama and test with a regular account. |
-| `switch_off` | Add or edit `KAMA_PAYSTACK_ENABLED` in Edge Function Secrets and set it to `true`. |
+| `switch_off` or `switch_missing` | Run the [checkout switch SQL](02-enable-checkout.sql) and check for `paystack_checkout_enabled = true`. |
+| `settings_unavailable` | Check that the database setup SQL ran in the Kama project. |
 | `key_missing` | Add the live secret as `PAYSTACK_SECRET_KEY`. |
 | `test_key` or `invalid_key` | Use the Paystack live **secret** key starting with `sk_live_`. |
 | HTTP 405 | Deploy the current `duet` bundle containing this check. |

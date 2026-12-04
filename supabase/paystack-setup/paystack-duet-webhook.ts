@@ -70,12 +70,19 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
   const serverKey = namedKey(env, "SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   const loadRate = createRateLoader(fetcher, now);
   const email = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
-  function checkoutState() {
-    if ((env("KAMA_PAYSTACK_ENABLED") || "").trim().toLowerCase() !== "true") return "switch_off";
+  async function checkoutState() {
     const key = readSecret();
     if (!key) return "key_missing";
     if (key.startsWith("sk_test_")) return "test_key";
-    return isLiveKey(key) ? "ready" : "invalid_key";
+    if (!isLiveKey(key)) return "invalid_key";
+    try {
+      const [settings] = await database("duet_settings?singleton=eq.true&select=*");
+      const enabled = settings?.paystack_checkout_enabled;
+      if (typeof enabled !== "boolean") return "switch_missing";
+      return enabled ? "ready" : "switch_off";
+    } catch {
+      return "settings_unavailable";
+    }
   }
   async function request(address, options = {}) {
     const response = await fetcher(address, { ...options, redirect: "error", signal: AbortSignal.timeout(1e4) });
@@ -117,8 +124,8 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     const rows = await database("duet_payments?" + query);
     return rows[0];
   }
-  function needCheckout() {
-    if (checkoutState() !== "ready") throw new PaymentError("Membership purchases are not available yet. No payment has been taken.");
+  async function needCheckout() {
+    if (await checkoutState() !== "ready") throw new PaymentError("Membership purchases are not available yet. No payment has been taken.");
   }
   async function paystack(path, body) {
     const key = readSecret();
@@ -144,7 +151,7 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     return address.href;
   }
   async function quote(user) {
-    needCheckout();
+    await needCheckout();
     if (!/^[^\s@]+@[^\s@]+$/.test(email(user.email))) throw new PaymentError("This Kama account needs a valid email address.", 400);
     let rate;
     try {
@@ -163,7 +170,7 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     return { reference: payment.reference, amount_minor: payment.amount_minor, currency: payment.currency };
   }
   async function start(user, reference) {
-    needCheckout();
+    await needCheckout();
     if (!REFERENCE.test(reference || "")) throw new PaymentError("Invalid payment reference.", 400);
     const payment = await order(reference, user.id);
     if (!payment || payment.paid_at || payment.email_hash !== await hashEmail(user.email)) {
@@ -230,9 +237,6 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     return completed ? "paid" : "missing";
   }
   return {
-    get enabled() {
-      return checkoutState() === "ready";
-    },
     checkoutState,
     quote,
     start,
