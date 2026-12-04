@@ -3,11 +3,45 @@
     new URLSearchParams(location.search).get('play') === 'local';
   window.kamaPwaLocalPlay = localPlay;
 
+  function watchForUpdates(registration) {
+    function offerUpdate() {
+      if (!navigator.serviceWorker.controller || !registration.waiting || document.getElementById('kamaUpdate')) return;
+      const banner = document.createElement('aside');
+      banner.id = 'kamaUpdate';
+      banner.setAttribute('aria-label', 'Kama update available');
+      const button = document.createElement('button');
+      button.className = 'button primary';
+      button.type = 'button';
+      button.textContent = 'Update Kama';
+      button.onclick = () => {
+        const worker = registration.waiting;
+        if (!worker) {
+          location.reload();
+          return;
+        }
+        button.disabled = true;
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+        worker.postMessage('KAMA_APPLY_UPDATE');
+      };
+      banner.append(button);
+      document.body.append(banner);
+    }
+    function watchInstalling() {
+      registration.installing?.addEventListener('statechange', offerUpdate);
+    }
+    registration.addEventListener('updatefound', watchInstalling);
+    watchInstalling();
+    offerUpdate();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const offlineStatus = document.getElementById('offlineStatus');
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => navigator.serviceWorker.ready)
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(registration => {
+          watchForUpdates(registration);
+          return navigator.serviceWorker.ready;
+        })
         .then(() => {
           if (offlineStatus) offlineStatus.textContent = 'Local play is ready for offline use.';
         })
