@@ -41,3 +41,16 @@ returning free_trial_enabled;
 Reopen Kama and sign in again. Your exempt account should see **Start your private room**, while an ordinary account should see **Buy one month**. That account can inspect the exact price in the Paystack checkout before authorizing payment. Use **Check payment** after a payment if hosting access has not appeared.
 
 If you need to pause sales, set `KAMA_PAYSTACK_ENABLED` to `false`. To reopen free hosting during a pause, set `free_trial_enabled` to `true` separately. Existing payments can still reconcile while sales are paused. Refunds and disputes are handled in the Paystack dashboard, with any entitlement change made by the Kama administrator.
+
+## Check checkout configuration
+
+After deploying the `duet` bundle, open the [checkout readiness check](https://eqvzzfivcujfwdfdvodm.supabase.co/functions/v1/duet?check=checkout). It checks the deployed function's settings and returns a status without showing any key or contacting Paystack.
+
+| Result | What to check |
+| --- | --- |
+| `ready` | The server sees the checkout switch and a live-format secret. Reopen Kama and test with a regular account. |
+| `switch_off` | Add or edit `KAMA_PAYSTACK_ENABLED` in Edge Function Secrets and set it to `true`. |
+| `key_missing` | Add the live secret as `PAYSTACK_SECRET_KEY`. |
+| `test_key` or `invalid_key` | Use the Paystack live **secret** key starting with `sk_live_`. |
+| HTTP 405 | Deploy the current `duet` bundle containing this check. |
+| HTTP 401 | Check the gateway **Verify JWT** setting on the `duet` function. |

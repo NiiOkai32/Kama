@@ -67,13 +67,19 @@ function namedKey(env, plural, legacy) {
   return env(legacy) || "";
 }
 function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.crypto, now = Date.now }) {
-  const key = env("PAYSTACK_SECRET_KEY") || "";
-  const configured = /^sk_live_[A-Za-z0-9]+$/.test(key);
-  const enabled = configured && env("KAMA_PAYSTACK_ENABLED") === "true";
+  const readSecret = () => (env("PAYSTACK_SECRET_KEY") || "").trim();
+  const isLiveKey = (key) => /^sk_live_[A-Za-z0-9]+$/.test(key);
   const url = env("SUPABASE_URL") || "";
   const serverKey = namedKey(env, "SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   const loadRate = createRateLoader(fetcher, now);
   const email = (value) => typeof value === "string" ? value.trim().toLowerCase() : "";
+  function checkoutState() {
+    if ((env("KAMA_PAYSTACK_ENABLED") || "").trim().toLowerCase() !== "true") return "switch_off";
+    const key = readSecret();
+    if (!key) return "key_missing";
+    if (key.startsWith("sk_test_")) return "test_key";
+    return isLiveKey(key) ? "ready" : "invalid_key";
+  }
   async function request(address, options = {}) {
     const response = await fetcher(address, { ...options, redirect: "error", signal: AbortSignal.timeout(1e4) });
     const raw = await response.text();
@@ -115,9 +121,11 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     return rows[0];
   }
   function needCheckout() {
-    if (!enabled) throw new PaymentError("Membership purchases are not available yet. No payment has been taken.");
+    if (checkoutState() !== "ready") throw new PaymentError("Membership purchases are not available yet. No payment has been taken.");
   }
   async function paystack(path, body) {
+    const key = readSecret();
+    if (!isLiveKey(key)) throw new PaymentError("Paystack payment setup is incomplete.");
     const { response, data } = await request(PAYSTACK + path, {
       method: body ? "POST" : "GET",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -207,7 +215,7 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
   }
   async function verify(payment) {
     if (payment.paid_at) return "paid";
-    if (!payment.started_at || !configured) return "pending";
+    if (!payment.started_at || !isLiveKey(readSecret())) return "pending";
     const data = await paystack("/transaction/verify/" + payment.reference);
     if (data?.status !== "success") return "pending";
     const id = typeof data.id === "string" ? data.id : Number.isSafeInteger(data.id) ? String(data.id) : "";
@@ -225,7 +233,10 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     return completed ? "paid" : "missing";
   }
   return {
-    enabled,
+    get enabled() {
+      return checkoutState() === "ready";
+    },
+    checkoutState,
     quote,
     start,
     async status(user, reference) {
@@ -234,7 +245,8 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
     },
     async webhook(request2) {
       if (request2.method !== "POST") return new Response(null, { status: 405 });
-      if (!configured) return new Response(null, { status: 503 });
+      const key = readSecret();
+      if (!isLiveKey(key)) return new Response(null, { status: 503 });
       const signature = request2.headers.get("x-paystack-signature") || "";
       if (!/^[0-9a-f]{128}$/i.test(signature)) return new Response(null, { status: 401 });
       if (Number(request2.headers.get("Content-Length") || 0) > 64e3) return new Response(null, { status: 413 });
@@ -323,6 +335,9 @@ function createDuetHandler({ env, fetcher = fetch, cryptoImpl = globalThis.crypt
     try {
       if (origin && !origins.has(origin)) throw new DuetError("This site is not allowed to open Duet.", 403);
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...headers, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version", "Access-Control-Max-Age": "600" } });
+      if (request.method === "GET" && new URL(request.url).searchParams.get("check") === "checkout") {
+        return reply({ checkout: payments.checkoutState() });
+      }
       if (request.method !== "POST") throw new DuetError("Use a Duet action.", 405);
       const authorization = request.headers.get("Authorization") || "";
       if (!/^Bearer\s+\S{20,8192}$/i.test(authorization)) throw new DuetError("Sign in to use Duet.", 401);
