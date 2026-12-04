@@ -2,6 +2,7 @@
   const byId=id=>document.getElementById(id);
   let client=null,hosting='checking',privatePrompt='',lastCardId=null,inviteToken='',clockOffset=0,clockTick=null,connection='connecting';
   let accessError='',checkingAccess=false;
+  let checkoutEnabled=false,checkoutReference='',checkoutOpened=false,checkingPayment=false;
   let completed=new Set(ld('kama_duet_completed',[]));
   const active=()=>mode==='duet'&&!!client?.room;
   function errorMessage(error){return error?.message||'Could not connect to Duet. Try again.'}
@@ -53,6 +54,10 @@
     byId('duetOffer').classList.toggle('hidden',!!room||hosting!=='membership');
     byId('duetCreate').classList.toggle('hidden',hosting!=='trial'&&hosting!=='member');
     byId('duetRetryAccess').classList.toggle('hidden',hosting!=='unavailable');
+    byId('duetBuy').disabled=!checkoutEnabled;
+    byId('duetBuy').textContent=checkoutEnabled?'Buy one month':'Payments coming soon';
+    byId('duetCheckPayment').classList.toggle('hidden',!checkoutEnabled);
+    byId('duetPaymentNote').textContent=checkoutEnabled?'One payment for one month of hosting.':'Checkout is unavailable.';
     byId('duetDraw').disabled=!room?.guest_id;
     byId('actionDock').classList.toggle('hidden',!room);
     if(!room){
@@ -144,6 +149,33 @@
   byId('duetLeave').onclick=()=>run(byId('duetLeave'),async()=>{await client.command('leave');privatePrompt='';inviteToken='';lastCardId=null;render(null)});
   byId('duetReconnect').onclick=()=>run(byId('duetReconnect'),()=>client.refresh());
   byId('duetRetryAccess').onclick=()=>checkLobby();
+  byId('duetBuy').onclick=()=>run(byId('duetBuy'),async()=>{
+    const quote=await api({action:'checkout_quote'});
+    if(quote.currency!=='GHS'||!Number.isSafeInteger(quote.amount_minor)||quote.amount_minor<=0||
+        !/^kama-[0-9a-f]{32}$/.test(quote.reference||''))throw new Error('Could not prepare a valid payment quote.');
+    checkoutReference=quote.reference;
+    const total=new Intl.NumberFormat('en-GH',{style:'currency',currency:'GHS'}).format(quote.amount_minor/100);
+    byId('duetCheckoutTotal').textContent=total+' total';
+    byId('duetCheckoutError').textContent='';
+    byId('duetCheckoutDialog').showModal();
+  });
+  byId('duetConfirmPay').onclick=async()=>{
+    const button=byId('duetConfirmPay'),message=byId('duetCheckoutError');
+    if(button.disabled)return;
+    button.disabled=true;
+    message.textContent='';
+    try{
+      const payment=await api({action:'checkout',reference:checkoutReference});
+      const url=new URL(payment.checkout_url);
+      if(url.origin!=='https://checkout.paystack.com'||url.username||url.password)throw new Error('Invalid Paystack checkout link.');
+      if(!byId('duetCheckoutDialog').open)return;
+      byId('duetCheckoutDialog').close();
+      checkoutOpened=true;
+      window.location.assign(url.href);
+    }catch(error){message.textContent=errorMessage(error)}
+    finally{button.disabled=false}
+  };
+  byId('duetCheckPayment').onclick=()=>checkPayment();
   byId('duetPrivateDraw').onclick=()=>{
     if(!active()||!client.room.card_id)return;
     const kind=randomInt(2)?'truth':'desire';privatePrompt=promptPicker.take(TD[kind][level]||TD[kind][1],{avoid:privatePrompt})||'';
@@ -159,17 +191,32 @@
       const access=await api({action:'membership'});
       const canHost=access?.can_host??access?.premium;
       if(typeof canHost!=='boolean')throw new Error('Invalid Duet access response.');
+      checkoutEnabled=access.offer?.checkout_enabled===true;
       try{if(!client.room)await client.resume()}catch{
         if(mode==='duet')showToast('Could not reopen a previous Duet room.');
       }
       hosting=canHost?(access.free_trial===true?'trial':'member'):'membership';
     }catch(error){
       hosting='unavailable';
+      checkoutEnabled=false;
       accessError=accessErrorMessage(error);
     }finally{
       checkingAccess=false;
       render(client.room);
     }
+  }
+  async function checkPayment(reference){
+    if(checkingPayment)return;
+    checkingPayment=true;
+    const button=byId('duetCheckPayment');
+    button.disabled=true;
+    try{
+      const reply=await api({action:'checkout_status',reference});
+      await checkLobby();
+      if(reply.payment_status==='paid')showToast('Payment confirmed. Your Duet access is ready.');
+      else status('No confirmed payment yet. If you just paid, check again shortly.');
+    }catch(error){status(errorMessage(error))}
+    finally{checkingPayment=false;button.disabled=false}
   }
   async function initialize(){
     if(client||!accountUser)return;
@@ -182,11 +229,22 @@
       }
     });
     await checkLobby();
+    const paymentReturn=new URLSearchParams(location.search);
+    if(paymentReturn.get('duet_checkout')==='return'){
+      const reference=paymentReturn.get('reference')||paymentReturn.get('trxref');
+      history.replaceState(null,'',location.pathname+location.hash);
+      setMode('duet');
+      await checkPayment(reference||undefined);
+    }
     try{const invite=sessionStorage.getItem('kama_duet_invite');if(invite){byId('duetCode').value=invite;setMode('duet')}}catch{}
   }
   window.kamaDuet={pause:()=>{if(client?.room?.timer_ends_at)client.command('timer_pause').catch(error=>showToast(errorMessage(error)))},getNames:()=>client?.room?[client.room.host_name,client.room.guest_name||'Partner']:null,get active(){return active()},get room(){return client?.room}};
   document.addEventListener('kama:auth-ready',initialize,{once:true});if(accountUser)initialize();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)client?.refresh()});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)return;
+    if(checkoutOpened){checkoutOpened=false;checkPayment(checkoutReference)}
+    else client?.refresh();
+  });
   window.addEventListener('pagehide',()=>{clearInterval(clockTick);clockTick=null;client?.stop()});
   window.addEventListener('pageshow',event=>{if(event.persisted&&client){client.resume().catch(error=>status(errorMessage(error)))}});
 })();
