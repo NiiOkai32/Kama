@@ -31,6 +31,26 @@
     if(code===0)return 'Kama could not reach the Duet server. Check your connection and retry.';
     return 'Kama could not check Duet hosting access. Try again.';
   }
+  function sharedRound(card){
+    if(!card)return null;
+    const evening=/^Evening ([1-7])(?: · (.+))?$/.exec(card.k);
+    if(evening)return {game:'evening',step:Number(evening[1])-1,card:{...card,k:evening[2]||''}};
+    const mystery=/^Mystery(?: · (.+))?$/.exec(card.k);
+    if(mystery)return {game:'mystery',card:{...card,k:mystery[1]||'',wild:true}};
+    if(card.k==='Dice'){
+      const faces=card.t.split(' · ');
+      return {game:'dice',card,faces:faces.length===3?faces:null};
+    }
+    return {game:card.k==='Truth'?'truth':card.k==='Desire'?'desire':'cards',card};
+  }
+  function drawLabel(){
+    const game=byId('duetKind').value;
+    const round=sharedRound(client?.room?.card);
+    const step=round?.game==='evening'?round.step:-1;
+    byId('duetDrawLabel').textContent=game==='dice'?'Roll shared dice':game==='evening'?
+      (step<0?'Begin the evening':step===ST.length-1?'Begin again':'Next evening card'):
+      game==='mystery'?'Draw a mystery card':'Draw a shared card';
+  }
   function updateConnection(){
     if(!client?.room)return;
     const r=client.room,host=r.host_id===accountUser.id;
@@ -59,6 +79,7 @@
     byId('duetCheckPayment').classList.toggle('hidden',!checkoutEnabled);
     byId('duetPaymentNote').textContent=checkoutEnabled?'One payment for one month of hosting.':'Checkout is unavailable.';
     byId('duetDraw').disabled=!room?.guest_id;
+    drawLabel();
     byId('actionDock').classList.toggle('hidden',!room);
     if(!room){
       byId('roundLabel').textContent='Play from anywhere';lastCardId=null;byId('card').classList.add('hidden');document.documentElement.dataset.playing='false';
@@ -78,21 +99,32 @@
     byId('duetInviteHelp').textContent=window.kamaNative?'Your partner can paste this code in Duet on their phone.':'Share this link with one partner. Both of you need to sign in.';
     status(room.guest_id?'Your room is private. Draw a card when you’re ready.':'Your room is ready. Invite your partner.');updateConnection();
     if(!room.card){byId('card').classList.add('hidden');return}
-    const both=room.host_ready&&room.guest_ready;
+    const round=sharedRound(room.card);
+    const allowed=round.game==='dice'?diceBoundariesAllowRoll():ok(round.card);
+    const both=allowed&&room.host_ready&&room.guest_ready;
     byId('gateHeat').textContent=['Date night','Warm-up','Heat','Fire'][room.card.l];
     if(lastCardId!==room.card_id){
       lastCardId=room.card_id;level=room.card.l;renderMood();privatePrompt='';byId('duetPrivateText').textContent='Only you can see it until you reveal it.';
       const auto=byId('auto').checked;byId('auto').checked=false;
-      try{show({...room.card})}finally{byId('auto').checked=auto}
+      try{show({...round.card})}finally{byId('auto').checked=auto}
       clearInterval(tid);tid=null;
+      byId('duetKind').value=round.game;
+      drawLabel();
+    }
+    byId('duetDice').classList.toggle('hidden',!round.faces);
+    byId('text').classList.toggle('hidden',!!round.faces);
+    byId('cardClock').classList.toggle('hidden',!!round.faces&&!diceSeconds(round.faces[2]));
+    if(round.faces){
+      ['duetDieAction','duetDiePlace','duetDieTime'].forEach((id,i)=>{byId(id).textContent=round.faces[i]});
     }
     leader=room.leader_index;turn();
-    byId('roundLabel').textContent='Shared round '+String(room.round).padStart(2,'0');
+    byId('roundLabel').textContent=round.game==='evening'?'Stage '+(round.step+1)+' of '+ST.length+' · '+NM[round.step]:
+      'Shared round '+String(room.round).padStart(2,'0');
     byId('card').classList.toggle('locked',!both);
     renderGateButtons([room.host_name,room.guest_name||'Partner']);
     const ready=[room.host_ready,room.guest_ready],mine=host?0:1;
-    [0,1].forEach(i=>{const b=byId('g'+(i+1));b.disabled=i!==mine||ready[i];b.textContent=i===mine?(ready[i]?'You’re ready':'I’m ready'):(ready[i]?'Partner is ready':'Waiting for partner')});
-    byId('gnote').textContent='A yes from both of you before this round begins.';
+    [0,1].forEach(i=>{const b=byId('g'+(i+1));b.disabled=i!==mine||ready[i]||!allowed;b.textContent=i===mine?(ready[i]?'You’re ready':'I’m ready'):(ready[i]?'Partner is ready':'Waiting for partner')});
+    byId('gnote').textContent=allowed?'A yes from both of you before this round begins.':'This round is outside your theme boundaries. Skip it or choose another game.';
     byId('start').disabled=!both;byId('done').disabled=!both||room.outcome==='completed';
     byId('photo').classList.add('hidden');byId('failed').classList.add('hidden');
     byId('duetPrivateDraw').disabled=!room.card_id;byId('duetReveal').disabled=!privatePrompt||!both;
@@ -100,7 +132,8 @@
     byId('duetPeerReveal').classList.toggle('hidden',!revealed);byId('duetPeerReveal').textContent=revealed?'Your partner reveals: '+revealed:'';
     if(room.outcome==='completed'){
       if(!completed.has(room.card_id)){outcome('completed');completed.add(room.card_id);completed=new Set([...completed].slice(-100));sv('kama_duet_completed',[...completed])}
-      byId('outcomeStatus').textContent='Completed together. Ready for another?';
+      byId('outcomeStatus').textContent=round.game==='evening'&&round.step===ST.length-1?
+        'Your evening is complete.':'Completed together. Ready for another?';
     }
     if(!both&&document.activeElement===byId('name')){const heading=byId('gate').querySelector('h2');heading.tabIndex=-1;heading.focus({preventScroll:true})}
     renderClock();
@@ -131,13 +164,38 @@
   }
   async function draw(){
     if(!client?.room?.guest_id)throw new Error('Wait for your partner to join.');
-    const kind=byId('duetKind').value==='desire'?'desire':'truth';
-    const prompt=promptPicker.take(TD[kind][level]||TD[kind][1],{avoid:client.room.card?.t});
-    if(!prompt)throw new Error('No prompts match this deck.');
-    return client.command('draw',{card:{l:level,k:kind==='truth'?'Truth':'Desire',n:kind==='truth'?'Truth':'Desire',t:prompt,s:kind==='truth'?60:120}});
+    const game=byId('duetKind').value;
+    const previous=client.room.card;
+    const options={avoid:previous?.t};
+    let card;
+    if(game==='dice'){
+      if(!diceBoundariesAllowRoll())throw new Error('Choose a card game when using theme boundaries. Dice results are not theme-filtered.');
+      const faces=diceFaces(pool(PARTS),pool(ACTS),level===3?pick(FIRE_PAIRS):null);
+      card={l:level,k:'Dice',n:'Shared dice roll',t:faces.join(' · '),s:diceSeconds(faces[2])||3600};
+    }else if(game==='truth'||game==='desire'){
+      const title=game==='truth'?'Truth':'Desire';
+      const prompt=promptPicker.take((TD[game][level]||TD[game][1]).filter(t=>ok({n:title,t})),options);
+      if(prompt)card={l:level,k:title,n:title,t:prompt,s:game==='truth'?60:120};
+    }else{
+      // Personal deck cards and answers stay on their device.
+      const deck=CARDS.filter(c=>c.k!=='Ours'&&!custom.includes(c));
+      if(game==='evening'){
+        const round=sharedRound(previous);
+        const step=round?.game==='evening'?(round.step+1)%ST.length:0;
+        const selected=promptPicker.take(eveningPool(step,deck),options);
+        if(selected)card={...selected,k:'Evening '+(step+1)+(selected.k?' · '+selected.k:'')};
+      }else{
+        const selected=promptPicker.take(deck.filter(c=>c.k!=='Wind-down'&&ok(c)&&
+          (game==='mystery'?c.l<=level:c.l===level)),options);
+        if(selected)card=game==='mystery'?{...selected,k:'Mystery'+(selected.k?' · '+selected.k:'')}:selected;
+      }
+    }
+    if(!card)throw new Error('No shared prompts match this game and your theme settings.');
+    return client.command('draw',{card});
   }
   const originalSkip=byId('skip').onclick;byId('skip').onclick=()=>active()?run(byId('skip'),draw):originalSkip();
   byId('duetDraw').onclick=()=>run(byId('duetDraw'),draw);
+  byId('duetKind').onchange=drawLabel;
   byId('duetCreate').onclick=()=>run(byId('duetCreate'),async()=>{if(!name())throw new Error('Enter your name first.');const r=await client.create(name());if(!r)return;inviteToken=r.invite_token;render(client.room)});
   byId('duetJoin').onclick=()=>run(byId('duetJoin'),async()=>{if(!name())throw new Error('Enter your name first.');await client.join(extractCode(byId('duetCode').value),name());sessionStorage.removeItem('kama_duet_invite')});
   byId('duetCode').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();byId('duetJoin').click()}});

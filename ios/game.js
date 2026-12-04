@@ -72,6 +72,7 @@ function show(c){
   if(typeof imgs[c.n]==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(imgs[c.n])){const image=new Image();image.alt='Your card image';image.src=imgs[c.n];$('art').replaceChildren(image)}else $('art').innerHTML=art(c);
   const heatTag=c.k==='Wind-down'?'Wind-down':['Date night','Warm-up','Heat','Fire'][c.l];
   $('tag').textContent=heatTag+(c.k&&c.k!==heatTag?' · '+c.k:'');updFav();
+  $('duetDice').classList.add('hidden');$('text').classList.remove('hidden');$('cardClock').classList.remove('hidden');
   $('name').textContent=c.n;$('text').textContent=c.t;$('truthAnswer').classList.toggle('hidden',c.k!=='Truth'&&!c.q);$('answer').value='';
   const hw=Object.hasOwn(HOW,c.n)?HOW[c.n]:null,hb=$('how');
   if(hw){$('howContent').innerHTML='<ol>'+hw.map(s=>'<li>'+s+'</li>').join('')+'</ol><p>Stay comfortable. Pause or swap any time.</p>';hb.open=false;hb.classList.remove('hidden')}else hb.classList.add('hidden');
@@ -154,9 +155,12 @@ const _show=show;
 show=function(c){const isNew=c!==cur;_show(c);if(isNew&&$('auto').checked)$('start').click()};
 let dt=null,dleft=0,dtotal=0,dopen=false;
 function drender(){const m=String(Math.floor(dleft/60)).padStart(2,'0'),s=String(dleft%60).padStart(2,'0');$('dtimer').textContent=m+':'+s}
+function diceSeconds(txt){
+  return {'30 seconds':30,'1 minute':60,'one minute':60,'2 minutes':120}[txt];
+}
 function setDiceTimer(txt){
   clearInterval(dt);dt=null;
-  const sec={'30 seconds':30,'1 minute':60,'2 minutes':120}[txt];
+  const sec=diceSeconds(txt);
   $('dctl').classList.remove('hidden');
   dopen=!sec;dtotal=sec||0;dleft=dtotal;
   $('dnote').textContent=(dopen?'No time limit. The clock counts up, so stop whenever you both want to.':'')+(level===3?' Fire roll: choose only what you both enthusiastically want; skip or change any result.':'');
@@ -275,6 +279,12 @@ FIRE_PAIRS.push(
 const TIMES=["30 seconds","1 minute","2 minutes","until they sigh","until they ask for more"];
 function pool(a){let r=[];for(let i=0;i<Math.max(1,level);i++)r=r.concat(a[i]);return r}
 const pick=a=>a.length?a[randomInt(a.length)]:undefined;
+function diceBoundariesAllowRoll(){
+  return !off.size&&!names().some((_,i)=>Object.keys(TH).some(k=>boundaryValue(i,k)!=='yes'));
+}
+function diceFaces(parts,actions,fire=null){
+  return [fire?.a??pick(actions),fire?.p??pick(parts),pick(TIMES)];
+}
 let rolling=false,who=0,rollInterval=null;
 function cancelRoll(){
  clearInterval(rollInterval);rollInterval=null;rolling=false;
@@ -282,17 +292,17 @@ function cancelRoll(){
 }
 $('roll').onclick=()=>{
  if(rolling||mode!=='dice')return;
- if(off.size||names().some((_,i)=>Object.keys(TH).some(k=>boundaryValue(i,k)!=='yes'))){showToast('Use Cards or Truth / Desire with theme boundaries. Dice results are not theme-filtered.');return}
+ if(!diceBoundariesAllowRoll()){showToast('Use Cards or Truth / Desire with theme boundaries. Dice results are not theme-filtered.');return}
  clearInterval(dt);dt=null;$('dctl').classList.add('hidden');
  rolling=true;$('roll').disabled=true;$('roll').setAttribute('aria-busy','true');
  const P=pool(PARTS),A=pool(ACTS),fire=level===3?pick(FIRE_PAIRS):null;let n=0;
- const frame=()=>{
-  $('d1').textContent=pick(A);$('d2').textContent=pick(P);$('d3').textContent=pick(TIMES);
+ const frame=final=>{
+  const [action,part,time]=diceFaces(P,A,final?fire:null);
+  $('d1').textContent=action;$('d2').textContent=part;$('d3').textContent=time;
  };
  const finish=()=>{
-  frame();cancelRoll();
+  frame(true);cancelRoll();
   const nm=names();who%=nm.length;const actor=who,target=(who+1)%nm.length;who=(who+1)%nm.length;
-      if(fire){$('d1').textContent=fire.a;$('d2').textContent=fire.p;}
       const others=nm.filter((_,i)=>i!==actor&&i!==target);
       $('dres').textContent=nm[actor]+' will '+$('d1').textContent+' '+nm[target]+'’s '+$('d2').textContent+', for '+$('d3').textContent+'.'+(others.length?' Everyone else ('+others.join(', ')+') can observe or join only if everyone agrees.':'');setDiceTimer($('d3').textContent);
  };
@@ -497,11 +507,15 @@ setMode=function(m){mode=m;clearInterval(tid);tid=null;
 $('skip').onclick=()=>{mode==='td'&&lastKind?drawTD(lastKind):mode==='ev'?evNext():draw()};
 $('wild').onclick=()=>{const p=CARDS.filter(c=>c.l<=level&&c.k!=='Wind-down'&&ok(c));if(!p.length){showToast('No cards match your themes.');return}const card=promptPicker.take(p,{avoid:cur?.t});show(Object.assign({},card,{wild:true}))};
 const ST=[1,1,2,2,3,3,'w'],NM=['Warm-up','Warm-up','Heat','Heat','Fire','Fire','Wind-down'];let si=-1;
+function eveningPool(stage,deck=CARDS){
+  const heat=ST[stage];
+  return deck.filter(c=>ok(c)&&(heat==='w'?c.k==='Wind-down':c.l===heat&&c.k!=='Date night'&&c.k!=='Wind-down'));
+}
 function evNext(){
   si++;
   if(si>=ST.length){si=-1;$('evp').textContent='Your evening is complete. Hold each other close.';$('evb').textContent='Begin again';return}
   const s=ST[si];
-  let p=s==='w'?CARDS.filter(c=>c.k==='Wind-down'&&ok(c)):CARDS.filter(c=>c.l===s&&c.k!=='Date night'&&c.k!=='Wind-down'&&ok(c));
+  const p=eveningPool(si);
   if(!p.length){si--;showToast('No cards match this stage. Adjust your themes.');return}
   if(s!=='w')level=s;
   show(promptPicker.take(p,{avoid:cur?.t}));
