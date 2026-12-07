@@ -586,5 +586,817 @@ window.KAMA_QUESTION_BANK = {
     "What word would you use for the pace you want next time we play?",
     "Is there something unfinished you would rather set aside until another day?",
     "What would make saying goodnight feel especially kind this evening?"
-  ]
+  ],
+  "collection": {
+    "truth": {
+      "0": [
+        "Which gift from me has meant, or will mean, the most to you?",
+        "Who would play us in a movie about how we met?",
+        "Which romantic tradition do you love, and which could you skip?",
+        "Tell me the story of your first kiss.",
+        "What's one small thing that makes you feel loved or appreciated?",
+        "Who was your first big crush?",
+        "What's your favorite song to kiss to?",
+        "What's a childhood memory you'd happily relive?",
+        "If you could live anywhere for a year, where would it be and why?",
+        "What makes you feel most like yourself?",
+        "What's something you're proud of that people rarely ask about?",
+        "What does a perfect lazy Sunday look like for you?",
+        "How do you like to be comforted after a hard day?",
+        "What's a small thing that instantly improves your day?",
+        "What's something you've changed your mind about in recent years?",
+        "What do your closest friends say is your best quality?",
+        "What's a family tradition you'd keep, and one you'd skip?",
+        "What skill would you master if time were no object?",
+        "What do you value most in the people you let close?"
+      ],
+      "1": [
+        "Which outfit do you think would look best on me?",
+        "Pool in summer or fireplace in winter: which feels sexier?",
+        "Make up a silly stage name from your first pet and the street you grew up on.",
+        "What's something people call sexy that does nothing for you?",
+        "Which matters more in a relationship: romance or passion?",
+        "What's the funniest pickup line you've heard or used?",
+        "What's one thing that kills the mood for you?",
+        "Which famous person do you find the most charming, and why?",
+        "What's your most embarrassing dating moment?",
+        "What's the silliest thing you've done to get someone's attention?",
+        "How big an age gap would you be fine with?",
+        "Have you ever exaggerated a romantic story to your friends?",
+        "Which of us is more likely to get into trouble on a night out?",
+        "Lights on, lights off, or candles? Why?",
+        "Have you ever gone skinny-dipping? Tell the story.",
+        "What's the most charming thing anyone has done for you?",
+        "What's your go-to move when you want to impress someone?",
+        "Which fictional character would you most like to go on a date with?",
+        "What's the first thing you notice when you meet someone?",
+        "How do you flirt: playful teasing, eye contact or sweet words?",
+        "What's the most romantic place you've ever been?",
+        "What would your completely honest dating profile say?",
+        "What quirky habit do you hope a partner finds cute?",
+        "What do you do when you're nervous around someone you like?"
+      ],
+      "2": [
+        "Have you had a steamy dream lately? What happened?",
+        "Mornings or nights: when are you most in the mood?",
+        "Have you ever made out on a plane, a train or in a car? Tell the story.",
+        "What's one thing about me that you find attractive?",
+        "What's sexier: someone confident or someone enthusiastic?",
+        "What's a myth about sex you used to believe?",
+        "What's your signature move?",
+        "What do you enjoy most in intimate moments?",
+        "Dirty talk: yes, no or a little? How far?",
+        "What daring gift would you buy for a partner?",
+        "Which part of your body do you feel most confident about, and which least?",
+        "What's your rule for how far to go on a first date?",
+        "Erotica or adult films: yes, no or sometimes?",
+        "What's the sweetest way someone has shown they were into you?",
+        "Do you prefer slow and gentle touch or firm and confident touch?",
+        "What song instantly sets a romantic mood for you?",
+        "What's something you'd love to try on a night in with a partner?",
+        "What was the best kiss you've had, and what made it great?",
+        "What does a perfect seductive evening look like, from first hello to last goodnight?"
+      ],
+      "3": [
+        "Tantric intimacy: curious or not for you?",
+        "Toys: yes please, maybe or no thanks?",
+        "Which position do you like most, and which would you skip?",
+        "If you could be intimate anywhere without getting caught, where would it be?",
+        "What's the most adventurous place you've been intimate?",
+        "What's a fantasy that makes you smile? Share as much as you like.",
+        "What helps you feel relaxed and ready for intimacy?",
+        "What would you like a partner to ask before getting intimate?",
+        "What's one thing you're curious to try, and one you're unsure about?",
+        "What does a perfect intimate night look like, start to finish?"
+      ]
+    },
+    "desire": {
+      "0": [
+        "Say \"red leather, yellow leather\" five times fast.",
+        "Sing your partner a love song, even if it's off-key.",
+        "Give your partner a five-minute makeover.",
+        "Touch noses and hold it as long as you can.",
+        "Whisper something sweet or flirty in your partner's ear.",
+        "Tickle your partner for 30 seconds. Find their most ticklish spot.",
+        "Show your partner the last photo you took and tell the story behind it.",
+        "Teach your partner a word or phrase from a language, dialect or slang you know.",
+        "Play a song that matters to you and explain why.",
+        "Sketch your dream home in 60 seconds and walk your partner through it.",
+        "Tell your partner about a trip you'll never forget, in one minute.",
+        "Teach your partner a tiny skill, like a card trick, a knot or a dance step."
+      ],
+      "1": [
+        "Eat the least appealing snack you can find, as seductively as possible.",
+        "Flirt with your partner for one minute. They rate you from 1 to 10.",
+        "Give your partner a playful nickname: sweet, cheeky or silly.",
+        "Pick a random word and use it in a flirty sentence.",
+        "Make your partner an irresistible offer for the next date.",
+        "Rewrite a nursery rhyme as a cheeky poem.",
+        "Hold eye contact for one minute. First to laugh loses.",
+        "Strike your sexiest pose and hold it for 30 seconds.",
+        "Show your partner your best dance moves.",
+        "Give your partner a three-minute shoulder massage.",
+        "Give your partner a compliment without using \"beautiful,\" \"handsome\" or \"pretty.\"",
+        "Describe your partner in three words. They rate how well you read them.",
+        "Walk toward your partner in slow motion, like a movie entrance.",
+        "Hold your partner's hand for one minute and tell them one thing you've noticed about them tonight.",
+        "Do your best impression of your partner's laugh.",
+        "Make up a flirty toast and clink glasses.",
+        "Slow dance for one song, at whatever distance you're both comfortable with.",
+        "Write a two-line love poem on a napkin and read it with feeling."
+      ],
+      "2": [
+        "Slowly take off one piece of clothing, like a striptease.",
+        "Send your partner a cheeky text right now.",
+        "Say your naughtiest line out loud.",
+        "Describe in words the photo you'd send your partner tonight.",
+        "Say something flirty in your best movie-trailer voice.",
+        "Give your partner a slow, movie-style kiss.",
+        "Flip a coin: kisses from the forehead down or from the feet up. Stop where your partner says.",
+        "Ask your partner where they'd love a kiss, then give it.",
+        "Write your name on your partner's back with a fingertip.",
+        "Play a favorite song and, if you both want, make out until it ends.",
+        "Close your eyes. Your partner touches you with an object and you guess what it is.",
+        "Trace a slow line along your partner's arm and ask how it feels.",
+        "Whisper three things you find attractive about your partner.",
+        "Kiss your partner's hand, neck or shoulder, whichever they choose.",
+        "Cuddle for two minutes without speaking.",
+        "Let your partner pick a song and slow dance a little closer, if you both want.",
+        "Describe your perfect evening together using only compliments.",
+        "Take turns finishing \"I like it when you...\" three times each."
+      ],
+      "3": [
+        "Let your partner choose one item of your clothing to remove, if you agree.",
+        "Swap clothes with your partner, as much as you both want.",
+        "Give your partner a lap dance for one song. No hands.",
+        "Glide an ice cube down your partner's neck, then warm the spot with a kiss.",
+        "Tell your partner where you'd like a kiss, then give them the same turn.",
+        "Take turns removing one item from each other, only if you both say yes.",
+        "Give your partner a slow, five-minute back massage with lotion.",
+        "Stand close with no touching for 30 seconds, then say what you felt.",
+        "Take turns kissing each other's neck for two minutes."
+      ]
+    },
+    "cards": [
+      {
+        "l": 0,
+        "n": "A Little More Us",
+        "t": "What is a place you have never been that you would love to see someday?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "A Little More Us",
+        "t": "What is a small moment from today you would like to keep?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Know Me Better",
+        "t": "What is something you are learning about yourself lately?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Know Me Better",
+        "t": "Who has shaped the way you love, and how?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Storyteller",
+        "t": "Tell me about a time you felt completely at ease. What made it feel that way?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Storyteller",
+        "t": "What is a risk you took that you are glad you did?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Small Wonders",
+        "t": "What ordinary thing makes you feel cared for?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Small Wonders",
+        "t": "What sound, smell or song takes you straight back to a happy time?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "The Other Playlist",
+        "t": "Choose a song that says something about you and play it. Your partner guesses what it says, then you tell them. Switch.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Three Good Things",
+        "t": "What are three good things from this week? Ask your partner for theirs.",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 1,
+        "n": "Hand in Hand",
+        "t": "Trace slow circles on your partner's palm. Ask which pressure feels nicest, then switch.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Eyes First",
+        "t": "Hold eye contact for one minute. When the minute ends, each say one thing you noticed. Switch who speaks first.",
+        "s": 60
+      },
+      {
+        "l": 1,
+        "n": "The Quiet Compliment",
+        "t": "Lean close and whisper a compliment that isn't about looks. Your partner answers with one of their own.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Back to Back",
+        "t": "Stand back to back and breathe in time for one minute. Turn around and say how it felt.",
+        "s": 60
+      },
+      {
+        "l": 1,
+        "n": "Fingertip Hello",
+        "t": "Walk your fingertips slowly from your partner's wrist up to their shoulder. Stop wherever they say.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Shoulder Softener",
+        "t": "Give a two-minute shoulder massage over clothes. Ask \"lighter or firmer?\" and switch.",
+        "s": 240
+      },
+      {
+        "l": 1,
+        "n": "The Almost Kiss",
+        "t": "Lean in until you are a breath apart. Hold it, then decide together whether to kiss or smile and pull back.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Dance Lesson",
+        "t": "Teach your partner one simple step, then dance it together for a song. Switch roles.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Flirt Translator",
+        "t": "What is your favorite way to be flirted with?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 1,
+        "n": "Fingers Through Hair",
+        "t": "Ask first, then run your fingers gently through your partner's hair for one minute. Switch.",
+        "s": 120
+      },
+      {
+        "l": 2,
+        "n": "Slow Hands",
+        "t": "Give a slow back massage over or under clothing, as your partner prefers. Ask \"lighter or firmer?\" and keep listening.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "The Neck Line",
+        "t": "Trace a line of kisses from the ear to the collarbone. Your partner says \"warmer\" or \"slower\". Switch.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Close the Gap",
+        "t": "Stand chest to chest and breathe together for 30 seconds. The leader chooses where to kiss first.",
+        "s": 30
+      },
+      {
+        "l": 2,
+        "n": "Whisper Map",
+        "t": "Whisper where you would like to be kissed, one place at a time. Your partner follows your map. Switch.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Palm to Palm",
+        "t": "Give a slow hand massage and kiss the inside of their wrist. Ask what feels best, then switch.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "The Long Embrace",
+        "t": "Lie close, fully clothed, for two minutes. Trace slowly along your partner's arm or back and ask what they like.",
+        "s": 120
+      },
+      {
+        "l": 2,
+        "n": "Mirror Me",
+        "t": "Your partner shows you one kind of touch on your arm. You repeat it back exactly, then adjust to what they tell you.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "What Makes You Melt",
+        "t": "What kind of touch makes you melt?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 2,
+        "n": "Desire, Defined",
+        "t": "What helps you feel truly desired?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 2,
+        "n": "Slower Than Slow",
+        "t": "Sway to a quiet song, kissing between steps. Slow down whenever either of you wants to.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "The Unhurried Undress",
+        "t": "With a clear yes, remove one item of your partner's clothing at a time. Pause after each and ask \"more?\"",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Warmer, Cooler",
+        "t": "Explore your partner's body with your hands. They say \"warmer\" or \"cooler\" to guide you, and \"pause\" whenever they want to stop. Switch.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "The Long Way Down",
+        "t": "Kiss slowly from the shoulders downward. Your partner says where to stop, or taps twice to pause.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Hands Where You Say",
+        "t": "Guide your partner's hands to where you want them, or tell them in words. They follow, and ask if they are unsure.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "The Pause",
+        "t": "Stop for 30 seconds. Breathe, look at each other and say what you are enjoying. Decide together how to continue.",
+        "s": 30
+      },
+      {
+        "l": 3,
+        "n": "Safe Enough",
+        "t": "What helps you feel safe enough to be completely yourself?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "More of This",
+        "t": "What is one thing you would like more of tonight?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Swap Leads",
+        "t": "Lead for three minutes, then switch without breaking contact. Either of you can slow things down at any time.",
+        "s": 360
+      },
+      {
+        "l": 3,
+        "n": "The Soft Landing",
+        "t": "Hold each other and say one thing you loved about tonight. Take your time before moving on.",
+        "s": 180
+      }
+    ],
+    "evening": [
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Plan our dream date night in one minute.",
+        "s": 60,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening question",
+        "t": "When did you first feel a spark between us?",
+        "s": 90,
+        "k": "Date night",
+        "q": true
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Plan a romantic weekend for us. Give three details.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Be a fortune teller: predict how your partner's night will go.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Each share one high and one low from your week.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Name three things you'd put in a perfect evening and why.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Tell a story about someone who shaped you.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Plan a make-believe trip together: place, food and soundtrack.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Share a photo from years ago and say what you'd tell that version of you now.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Evening card",
+        "t": "Each invent the best question you can in 30 seconds. Both answer both.",
+        "s": 30,
+        "k": "Date night"
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Write a flirty IOU for your partner to cash in later.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Give your partner your best pickup line.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Take two minutes to upgrade your look. Keep it on for the rest of the evening.",
+        "s": 120
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Trade three playful compliments each, no repeats.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Describe your partner's signature style like a fashion critic.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Guess your partner's favorite food, song and holiday. Score a point for each correct guess.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Take turns choosing the music for the next half hour.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Evening card",
+        "t": "Make a drink or snack together and give it a ridiculous name.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Finish the sentence: \"I'd love to ___ if you'd ___.\"",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Feed your partner a treat, like strawberries or whipped cream.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Write down one thing you'd like tonight. Your partner guesses it.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Role-play: you're the boss and your partner is the employee in trouble. Play it out.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Leave your partner a flirty voicemail to listen to later.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Tempt your partner using only your words and your eyes. No touching.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Write a note starting \"Tonight I'd love...\" Swap and read aloud.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Give each other a two-minute shoulder massage.",
+        "s": 240
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Dance close to one slow song with your eyes closed.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Take turns finishing: \"I felt butterflies when...\"",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Evening card",
+        "t": "Share a kiss in the most romantic spot in the room.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Spend seven minutes alone in another room. Stop whenever either of you says so.",
+        "s": 420
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Role-play: one of you is a police officer who has just pulled the other over. Play it out.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Role-play: you've just met at a hotel bar. Introduce yourself as someone new.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Each write one wish for tonight and swap. Accept, edit or save it for later.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Spend 10 minutes of closeness with phones away and lights low. Stop whenever either of you says so.",
+        "s": 600
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "Take turns leading for five minutes. The other can steer or stop at any time.",
+        "s": 300
+      },
+      {
+        "l": 3,
+        "n": "Evening card",
+        "t": "End the night by sharing one thing you loved and one thing you'd try next time.",
+        "s": 180
+      }
+    ],
+    "mystery": [
+      {
+        "l": 0,
+        "n": "Mystery card",
+        "t": "Reveal a hidden talent or odd fact about yourself.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Mystery card",
+        "t": "Describe the most unusual job, hobby or place you've tried and what you learned.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 0,
+        "n": "Mystery card",
+        "t": "Tell your partner something you wish people understood about you.",
+        "s": 180,
+        "k": "Date night"
+      },
+      {
+        "l": 1,
+        "n": "Mystery card",
+        "t": "Invent a dramatic movie scene of how you two met. Your partner adds one twist.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Mystery card",
+        "t": "Reveal a harmless old crush on a celebrity or character.",
+        "s": 180
+      },
+      {
+        "l": 1,
+        "n": "Mystery card",
+        "t": "Pick a mystery accent and flirt in it for one minute.",
+        "s": 60
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Your partner may ask you one question. Answer it or skip.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Get blindfolded, with a yes. Your partner kisses you somewhere surprising.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Flip a coin: heads, you choose what happens next; tails, your partner does.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Play rock-paper-scissors. The winner makes one request and the loser can say yes or skip.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "With a yes, be blindfolded while your partner feeds you something. Guess what it is.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Your partner whispers a secret instruction. Do it, or swap it for a kiss.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Take turns describing a dream weekend away, adding one detail each, until someone runs out.",
+        "s": 180
+      },
+      {
+        "l": 2,
+        "n": "Mystery card",
+        "t": "Flip a coin: heads, name the sexiest thing about your partner's personality; tails, about their style.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery question",
+        "t": "Would you try being tied up? Yes, no or maybe?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Mystery question",
+        "t": "What's a firm no for you in the bedroom?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Mystery question",
+        "t": "Which classic fantasy does the most for you?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Share what you're comfortable with about a memorable early experience.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery question",
+        "t": "What's on your intimacy bucket list?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "What's a fantasy you've never said out loud? Share or pass.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Be blindfolded and let your partner lead for two minutes. Say stop at any time.",
+        "s": 120
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Ask your partner if they'd like a light spank. Only if you both say yes.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "What helps you feel safe and relaxed in intimate moments? Share it.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery question",
+        "t": "What's a fantasy you'd like to hear your partner's version of?",
+        "s": 90,
+        "q": true
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Your partner sets a rule for the next five minutes, such as \"only whispers\" or \"no hands for you.\" You must agree to it first.",
+        "s": 300
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Write a one-sentence invitation for later tonight. Your partner can accept, tweak or decline.",
+        "s": 180
+      },
+      {
+        "l": 3,
+        "n": "Mystery card",
+        "t": "Lead a slow five-minute massage with a \"warmer or cooler\" game to find what feels good.",
+        "s": 300
+      }
+    ]
+  }
 };

@@ -428,13 +428,17 @@ TIMES.push("one minute","three slow breaths","until either of you asks to pause"
 
 // Imported prompts retain the categories and heat levels from the supplied file.
 const questionBank=window.KAMA_QUESTION_BANK;
+const collection=questionBank.collection??{truth:{},desire:{},cards:[],evening:[],mystery:[]};
 for(const kind of ['truth','desire']){
- for(const heat of [1,2,3])TD[kind][heat]=uniquePrompts([...TD[kind][heat],...questionBank[kind][heat]]);
+ for(const heat of [0,1,2,3]){
+  const previous=heat===0?(kind==='truth'?questionBank.dateNight:[]):questionBank[kind][heat];
+  TD[kind][heat]=uniquePrompts([...(TD[kind][heat]||[]),...previous,...(collection[kind][heat]||[])]);
+ }
 }
-TD.truth[0]=uniquePrompts([...(TD.truth[0]||[]),...questionBank.dateNight]);
 CARDS.push(
  ...questionBank.dateNight.map(t=>({l:0,k:'Date night',n:'A Little More Us',t,s:90,q:true})),
- ...questionBank.windDown.map(t=>({l:0,k:'Wind-down',n:'One Last Thought',t,s:90,q:true}))
+ ...questionBank.windDown.map(t=>({l:0,k:'Wind-down',n:'One Last Thought',t,s:90,q:true})),
+ ...collection.cards
 );
 const distinctCards=uniquePrompts(CARDS);
 CARDS.splice(0,CARDS.length,...distinctCards);
@@ -505,21 +509,27 @@ setMode=function(m){mode=m;clearInterval(tid);tid=null;
   ['cards','td','dice','ev'].forEach(k=>$('m-'+k).classList.toggle('hidden',k!==m));
   if(m==='dice')$('card').classList.add('hidden');};
 $('skip').onclick=()=>{mode==='td'&&lastKind?drawTD(lastKind):mode==='ev'?evNext():draw()};
-$('wild').onclick=()=>{const p=CARDS.filter(c=>c.l<=level&&c.k!=='Wind-down'&&ok(c));if(!p.length){showToast('No cards match your themes.');return}const card=promptPicker.take(p,{avoid:cur?.t});show(Object.assign({},card,{wild:true}))};
+function mysteryPool(deck=CARDS){
+  return [...deck,...collection.mystery].filter(c=>c.l<=level&&c.k!=='Wind-down'&&ok(c));
+}
+$('wild').onclick=()=>{const card=promptPicker.take(mysteryPool(),{avoid:cur?.t});if(!card){showToast('No cards match your themes.');return}show({...card,wild:true})};
 const ST=[1,1,2,2,3,3,'w'],NM=['Warm-up','Warm-up','Heat','Heat','Fire','Fire','Wind-down'];let si=-1;
 function eveningPool(stage,deck=CARDS){
-  const heat=ST[stage];
-  return deck.filter(c=>ok(c)&&(heat==='w'?c.k==='Wind-down':c.l===heat&&c.k!=='Date night'&&c.k!=='Wind-down'));
+  const heat=stage===0&&level===0?0:ST[stage];
+  return [...deck,...collection.evening].filter(c=>ok(c)&&(heat==='w'?c.k==='Wind-down':c.l===heat&&c.k!=='Wind-down'));
+}
+function eveningStageLabel(stage,card){
+  return stage===0&&card.l===0?'Date night':NM[stage];
 }
 function evNext(){
   si++;
   if(si>=ST.length){si=-1;$('evp').textContent='Your evening is complete. Hold each other close.';$('evb').textContent='Begin again';return}
   const s=ST[si];
-  const p=eveningPool(si);
-  if(!p.length){si--;showToast('No cards match this stage. Adjust your themes.');return}
-  if(s!=='w')level=s;
-  show(promptPicker.take(p,{avoid:cur?.t}));
-  $('evp').textContent='Stage '+(si+1)+' of '+ST.length+' · '+NM[si];$('evb').textContent='Next card';
+  const card=promptPicker.take(eveningPool(si),{avoid:cur?.t});
+  if(!card){si--;showToast('No cards match this stage. Adjust your themes.');return}
+  if(s!=='w')level=card.l;
+  show(card);
+  $('evp').textContent='Stage '+(si+1)+' of '+ST.length+' · '+eveningStageLabel(si,card);$('evb').textContent='Next card';
 }
 $('evb').onclick=evNext;
 

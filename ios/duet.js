@@ -102,9 +102,12 @@
     const round=sharedRound(room.card);
     const allowed=round.game==='dice'?diceBoundariesAllowRoll():ok(round.card);
     const both=allowed&&room.host_ready&&room.guest_ready;
-    byId('gateHeat').textContent=['Date night','Warm-up','Heat','Fire'][room.card.l];
+    byId('gateHeat').textContent=round.game==='evening'?eveningStageLabel(round.step,round.card):
+      ['Date night','Warm-up','Heat','Fire'][room.card.l];
     if(lastCardId!==room.card_id){
-      lastCardId=room.card_id;level=room.card.l;renderMood();privatePrompt='';byId('duetPrivateText').textContent='Only you can see it until you reveal it.';
+      lastCardId=room.card_id;
+      if(round.game!=='evening'||round.step!==ST.length-1){level=room.card.l;renderMood()}
+      privatePrompt='';byId('duetPrivateText').textContent='Only you can see it until you reveal it.';
       const auto=byId('auto').checked;byId('auto').checked=false;
       try{show({...round.card})}finally{byId('auto').checked=auto}
       clearInterval(tid);tid=null;
@@ -118,7 +121,7 @@
       ['duetDieAction','duetDiePlace','duetDieTime'].forEach((id,i)=>{byId(id).textContent=round.faces[i]});
     }
     leader=room.leader_index;turn();
-    byId('roundLabel').textContent=round.game==='evening'?'Stage '+(round.step+1)+' of '+ST.length+' · '+NM[round.step]:
+    byId('roundLabel').textContent=round.game==='evening'?'Stage '+(round.step+1)+' of '+ST.length+' · '+eveningStageLabel(round.step,round.card):
       'Shared round '+String(room.round).padStart(2,'0');
     byId('card').classList.toggle('locked',!both);
     renderGateButtons([room.host_name,room.guest_name||'Partner']);
@@ -185,8 +188,8 @@
         const selected=promptPicker.take(eveningPool(step,deck),options);
         if(selected)card={...selected,k:'Evening '+(step+1)+(selected.k?' · '+selected.k:'')};
       }else{
-        const selected=promptPicker.take(deck.filter(c=>c.k!=='Wind-down'&&ok(c)&&
-          (game==='mystery'?c.l<=level:c.l===level)),options);
+        const pool=game==='mystery'?mysteryPool(deck):deck.filter(c=>c.k!=='Wind-down'&&ok(c)&&c.l===level);
+        const selected=promptPicker.take(pool,options);
         if(selected)card=game==='mystery'?{...selected,k:'Mystery'+(selected.k?' · '+selected.k:'')}:selected;
       }
     }
