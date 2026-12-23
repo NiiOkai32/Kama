@@ -1,5 +1,14 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const {DuetClient}=require('../duet-client.js');
 const HOST='host',GUEST='guest';
+test('both partners receive sent answers and reconnect restores them',async()=>{
+ const state=room(2,{host_answer:'Hello',guest_answer:'Hi'}),requests=[];
+ const a=client({api:async body=>{requests.push(body);return {room:state}}}),b=client({userId:GUEST});
+ a.attach({room:room()});b.attach({room:room()});
+ await a.command('answer',{text:'Hello'});b.apply({room:state});
+ assert.equal(requests[0].card_id,'card');assert.equal(requests[0].text,'Hello');
+ assert.equal(b.room.host_answer,'Hello');assert.equal(a.room.guest_answer,'Hi');
+ a.stop();await a.resume();assert.equal(a.room.guest_answer,'Hi');a.stop();b.stop();
+});
 const room=(revision=1,more={})=>({id:'room',host_id:HOST,guest_id:GUEST,revision,card_id:'card',host_seen_at:'2026-10-29T00:00:00Z',guest_seen_at:'2026-10-29T00:00:00Z',...more});
 function client(options={}){return new DuetClient({userId:HOST,api:async()=>({room:room()}),subscribe:()=>()=>{},...options})}
 test('subscribers cannot replace the room with an older revision or another room',()=>{
@@ -24,3 +33,4 @@ test('duplicate in-flight commands are rejected',async()=>{
 test('expired membership removes local room state',async()=>{
  const error=Object.assign(new Error('Membership expired'),{status:403});const c=client({api:async()=>{throw error}});c.attach({room:room()});await c.refresh();assert.equal(c.room,null);assert.equal(c.poll,null);
 });
+

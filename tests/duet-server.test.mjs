@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDuetHandler, validateAction } from '../supabase/functions/duet/handler.mjs';
 const HOST='11111111-1111-4111-8111-111111111111',GUEST='22222222-2222-4222-8222-222222222222',ROOM='33333333-3333-4333-8333-333333333333',CARD='44444444-4444-4444-8444-444444444444';
+test('answers require a current card and bounded nonempty text',()=>{
+ const body={action:'answer',room_id:ROOM,card_id:CARD,text:'  Hello partner  ',user_id:GUEST};
+ assert.deepEqual(validateAction(body).payload,{card_id:CARD,text:'Hello partner'});
+ for(const bad of ['', '  ', 'x'.repeat(1201), null, 42])assert.throws(()=>validateAction({...body,text:bad}));
+ assert.throws(()=>validateAction({...body,card_id:'old'}));
+ assert.throws(()=>validateAction({...body,room_id:'other'}));
+});
+test('answer sharing uses the authenticated actor and dedicated room transaction',async()=>{
+ const {handle,calls}=fixture({rpcResult:{room:{id:ROOM,host_answer:'Hello'}}});
+ const response=await handle(request({action:'answer',room_id:ROOM,card_id:CARD,text:'Hello',user_id:GUEST,guest_answer:'forged'}));
+ assert.equal(response.status,200);assert(calls[1].url.endsWith('/rpc/duet_answer'));
+ const payload=JSON.parse(calls[1].options.body);assert.equal(payload.p_actor,HOST);
+ assert.deepEqual(payload.p_payload,{card_id:CARD,text:'Hello'});
+});
 const vars={SUPABASE_URL:'https://eqvzzfivcujfwdfdvodm.supabase.co',SUPABASE_PUBLISHABLE_KEYS:'{"default":"sb_publishable_fixture"}',SUPABASE_SECRET_KEYS:'{"default":"sb_secret_fixture"}'};
 function request(body,headers={}){return new Request('https://edge.example/functions/v1/duet',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://niiokai32.github.io',Authorization:'Bearer user-session-token-fixture',...headers},body:JSON.stringify(body)})}
 function fixture({rpcResult={premium:false},rpcStatus=200,authStatus=200}={}){
@@ -47,3 +61,4 @@ test('malformed invitations and stale-card actions cannot reach privileged RPC',
  assert.throws(()=>validateAction({action:'join',code:'1234',display_name:'Alex'}));assert.throws(()=>validateAction({action:'ready',room_id:ROOM,card_id:'old-card'}));
  assert.throws(()=>validateAction({action:'reveal',room_id:ROOM,card_id:CARD,text:''}));
 });
+
