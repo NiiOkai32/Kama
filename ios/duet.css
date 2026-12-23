@@ -20,3 +20,6 @@
 }
 
 .duet-offer .duet-ghs{font-size:17px;color:var(--gold);margin:14px 0 6px;overflow-wrap:anywhere}.duet-offer .duet-rate-note{font-size:11px;line-height:1.7;margin:0 0 5px}.duet-rate-source{font-size:10px;color:var(--muted);text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px}
+
+
+.duet-guide{padding-left:22px;color:var(--muted);font-size:13px;line-height:1.8}.duet-next{padding:16px;border:1px solid var(--accent);border-radius:12px;font-size:14px;line-height:1.6}.duet-answers{padding:18px 0;border-block:1px solid var(--line);margin:18px 0}.duet-answers textarea{width:100%;font:16px var(--sans)}.duet-answers h3{font:14px var(--sans);color:var(--accent)}.duet-answers p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.7}.duet-answers button{min-height:48px;width:100%}

@@ -98,14 +98,15 @@
     byId('duetInviteLink').value=inviteToken?invitation(inviteToken):'Use Copy for a fresh invitation';
     byId('duetInviteHelp').textContent=window.kamaNative?'Your partner can paste this code in Duet on their phone.':'Share this link with one partner. Both of you need to sign in.';
     status(room.guest_id?'Your room is private. Draw a card when you’re ready.':'Your room is ready. Invite your partner.');updateConnection();
-    if(!room.card){byId('card').classList.add('hidden');return}
+    if(!room.card){byId('card').classList.add('hidden');byId('duetNextStep').textContent=room.guest_id?'Next: choose Truth or Desire, then draw your first shared card.':'Next: copy the invitation and send it to your partner. Wait for them to join.';byId('duetAnswers').classList.add('hidden');return}
     const round=sharedRound(room.card);
     const allowed=round.game==='dice'?diceBoundariesAllowRoll():ok(round.card);
     const both=allowed&&room.host_ready&&room.guest_ready;
+    byId('duetNextStep').textContent=!both?'Next: each player taps “I’m ready” on the card.':room.outcome?'Round complete. Read each other’s answers, then draw the next card.':'Next: type an answer and tap Send answer. Your partner will see it here.';
     byId('gateHeat').textContent=round.game==='evening'?eveningStageLabel(round.step,round.card):
       ['Date night','Warm-up','Heat','Fire'][room.card.l];
     if(lastCardId!==room.card_id){
-      lastCardId=room.card_id;
+      byId('duetAnswerInput').value='';lastCardId=room.card_id;
       if(round.game!=='evening'||round.step!==ST.length-1){level=room.card.l;renderMood()}
       privatePrompt='';byId('duetPrivateText').textContent='Only you can see it until you reveal it.';
       const auto=byId('auto').checked;byId('auto').checked=false;
@@ -121,6 +122,15 @@
       ['duetDieAction','duetDiePlace','duetDieTime'].forEach((id,i)=>{byId(id).textContent=round.faces[i]});
     }
     leader=room.leader_index;turn();
+    byId('truthAnswer').classList.add('hidden');
+    byId('duetAnswers').classList.remove('hidden');
+    const own=host?room.host_answer:room.guest_answer, peer=host?room.guest_answer:room.host_answer;
+    byId('duetOwnAnswer').textContent=own||'You have not sent an answer yet.';
+    byId('duetPartnerAnswer').textContent=peer||'Your partner has not sent an answer yet.';
+    byId('duetPartnerLabel').textContent=(host?room.guest_name:room.host_name)||'Partner';
+    byId('duetSendAnswer').disabled=!both||!!room.outcome||!byId('duetAnswerInput').value.trim();
+    byId('duetAnswerInput').disabled=!both||!!room.outcome;
+    byId('done').textContent='Finish round for both';
     byId('roundLabel').textContent=round.game==='evening'?'Stage '+(round.step+1)+' of '+ST.length+' · '+eveningStageLabel(round.step,round.card):
       'Shared round '+String(room.round).padStart(2,'0');
     byId('card').classList.toggle('locked',!both);
@@ -157,7 +167,7 @@
     originalMode(next);document.documentElement.dataset.mode=next;
     byId('m-duet-actions').classList.toggle('hidden',next!=='duet');
     if(next==='duet'){byId('emptyState').classList.add('hidden');lastCardId=null;render(client?.room)}
-    else{byId('actionDock').classList.remove('hidden');clearInterval(clockTick);clockTick=null;byId('photo').classList.remove('hidden');byId('failed').classList.remove('hidden');byId('start').disabled=false;byId('done').disabled=false}
+    else{byId('duetAnswers').classList.add('hidden');byId('done').textContent='Complete';byId('actionDock').classList.remove('hidden');clearInterval(clockTick);clockTick=null;byId('photo').classList.remove('hidden');byId('failed').classList.remove('hidden');byId('start').disabled=false;byId('done').disabled=false}
   };
   const originalReady=gtap;
   gtap=function(i){if(!active())return originalReady(i);run(byId('g'+(i+1)),()=>client.command('ready'))};
@@ -242,6 +252,13 @@
     const kind=randomInt(2)?'truth':'desire';privatePrompt=promptPicker.take(TD[kind][level]||TD[kind][1],{avoid:privatePrompt})||'';
     byId('duetPrivateText').textContent=privatePrompt;byId('duetReveal').disabled=!(client.room.host_ready&&client.room.guest_ready);
   };
+  byId('duetAnswerInput').addEventListener('input',()=>{byId('duetSendAnswer').disabled=!active()||!client.room.host_ready||!client.room.guest_ready||!(sharedRound(client.room.card)?.game==='dice'?diceBoundariesAllowRoll():ok(sharedRound(client.room.card)?.card))||!!client.room.outcome||!byId('duetAnswerInput').value.trim()});
+  byId('duetSendAnswer').onclick=()=>run(byId('duetSendAnswer'),async()=>{
+    const input=byId('duetAnswerInput'),draft=input.value,card=client.room.card_id;
+    await client.command('answer',{text:draft});
+    if(client.room?.card_id===card&&input.value===draft)input.value='';
+    showToast('Answer shared with your partner.');
+  });
   byId('duetReveal').onclick=()=>run(byId('duetReveal'),()=>client.command('reveal',{text:privatePrompt}));
   async function checkLobby(){
     if(!client||checkingAccess)return;
@@ -309,3 +326,4 @@
   window.addEventListener('pagehide',()=>{clearInterval(clockTick);clockTick=null;client?.stop()});
   window.addEventListener('pageshow',event=>{if(event.persisted&&client){client.resume().catch(error=>status(errorMessage(error)))}});
 })();
+
