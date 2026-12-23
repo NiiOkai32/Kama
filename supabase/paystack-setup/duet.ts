@@ -279,10 +279,10 @@ function createDuetPayments({ env, fetcher = fetch, cryptoImpl = globalThis.cryp
 }
 
 // supabase/functions/duet/handler.mjs
-var ACTIONS = /* @__PURE__ */ new Set(["membership", "create", "join", "resume", "status", "invite", "leave", "draw", "ready", "timer_start", "timer_pause", "complete", "swap", "reveal", "checkout_quote", "checkout", "checkout_status"]);
+var ACTIONS = /* @__PURE__ */ new Set(["membership", "create", "join", "resume", "status", "invite", "leave", "draw", "ready", "timer_start", "timer_pause", "complete", "swap", "reveal", "answer", "checkout_quote", "checkout", "checkout_status"]);
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-var ROOM_ACTIONS = /* @__PURE__ */ new Set(["status", "invite", "leave", "draw", "ready", "timer_start", "timer_pause", "complete", "swap", "reveal"]);
-var CARD_ACTIONS = /* @__PURE__ */ new Set(["ready", "timer_start", "timer_pause", "complete", "swap", "reveal"]);
+var ROOM_ACTIONS = /* @__PURE__ */ new Set(["status", "invite", "leave", "draw", "ready", "timer_start", "timer_pause", "complete", "swap", "reveal", "answer"]);
+var CARD_ACTIONS = /* @__PURE__ */ new Set(["ready", "timer_start", "timer_pause", "complete", "swap", "reveal", "answer"]);
 var DuetError = class extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -314,6 +314,10 @@ function validateAction(body) {
     if (!Number.isSafeInteger(body.revision) || body.revision < 0 || body.revision > 2147483647) throw new DuetError("Reconnect to the current room.");
     payload.revision = body.revision;
     payload.card = { l: c.l, n: c.n.trim(), t: c.t.trim(), s: c.s, k: text(c.k, 40), q: c.q === true };
+  }
+  if (action === 'answer') {
+    if (typeof body.text !== 'string' || body.text.length > 1200 || !body.text.trim()) throw new DuetError('Write an answer of 1 to 1200 characters.');
+    payload.text = body.text.trim();
   }
   if (action === "reveal") {
     if (typeof body.text !== "string" || body.text.length > 1200 || !body.text.trim()) throw new DuetError("Choose a private prompt first.");
@@ -376,7 +380,7 @@ function createDuetHandler({ env, fetcher = fetch, cryptoImpl = globalThis.crypt
       }
       const rpcHeaders = { apikey: serverKey, "Content-Type": "application/json" };
       if (!serverKey.startsWith("sb_secret_")) rpcHeaders.Authorization = "Bearer " + serverKey;
-      const response = await fetcher(url + "/rest/v1/rpc/duet_command", { method: "POST", headers: rpcHeaders, body: JSON.stringify({ p_actor: user.id, p_action: command.action, p_room: command.room, p_payload: command.payload }), redirect: "error", signal: AbortSignal.timeout(1e4) });
+      const response = await fetcher(url + "/rest/v1/rpc/" + (command.action === "answer" ? "duet_answer" : "duet_command"), { method: "POST", headers: rpcHeaders, body: JSON.stringify({ p_actor: user.id, p_action: command.action, p_room: command.room, p_payload: command.payload }), redirect: "error", signal: AbortSignal.timeout(1e4) });
       const data = await response.json();
       if (!response.ok) {
         const status = { "42501": 403, "23505": 409, "40001": 409, "22023": 400 }[data.code];
